@@ -206,7 +206,7 @@ img { display: block; height: auto; }
 }
 .selected-work .action { min-height: clamp(32px, 2.21vw, 43px); }
 .selected-work .art-grid {
-  grid-template-columns: 2fr 1fr .93fr;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(10px, 1.35vw, 25px);
 }
 .selected-work .art-card figure {
@@ -227,7 +227,7 @@ img { display: block; height: auto; }
   gap: 14px;
   margin-bottom: clamp(21px, 3vw, 40px);
 }
-.section-head h2, .feature h2, .home-index h2 {
+.section-head h2, .home-index h2 {
   font: 800 clamp(2.1rem, 4.8vw, 5rem)/1.05 var(--body);
   letter-spacing: -.048em;
 }
@@ -290,19 +290,6 @@ img { display: block; height: auto; }
 :is(.art-card figure:hover, .art-card:focus-visible figure, [data-gallery]:hover, [data-gallery]:focus-visible)::after {
   opacity: 0;
 }
-.feature {
-  border-block: 1px solid var(--line);
-  background: linear-gradient(115deg, #e1eef8, #b7d5ef);
-}
-.feature-inner {
-  display: grid;
-  grid-template-columns: .75fr 1.25fr;
-  align-items: center;
-  gap: clamp(26px, 5vw, 78px);
-  padding-block: clamp(32px, 5vw, 76px);
-}
-.feature-text { display: grid; justify-items: start; gap: 22px; }
-.feature video { width: 100%; max-height: 520px; background: #000; }
 .home-index a {
   display: flex;
   justify-content: space-between;
@@ -528,8 +515,6 @@ dialog { border: 0; color: var(--ink); }
   .art-grid, .art-grid--archive { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .art-grid--archive .art-card, .art-grid--archive .art-card:nth-child(-n + 2) { grid-column: auto; }
   .section-head { align-items: center; }
-  .feature-inner { grid-template-columns: 1fr; }
-  .feature-text { gap: 16px; }
   .content-block > .copy-column,
   .block-installations > .copy-column:not(.media-column) { grid-column: 1 / -1; }
   .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -550,7 +535,6 @@ dialog { border: 0; color: var(--ink); }
   }
   .hero-art img { width: 153.06%; top: -10.39%; }
   .selected-work .art-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .selected-work .art-card:first-child { grid-column: 1 / -1; }
   .selected-work .art-card figure { height: clamp(120px, 32vw, 235px); }
 }
 @media (max-width: 600px) {
