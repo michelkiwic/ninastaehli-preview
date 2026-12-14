@@ -534,6 +534,22 @@ dialog { border: 0; color: var(--ink); }
 .home-banner { min-height: clamp(367px, 32.67vw, 513px); }
 .home-banner .hero-art { inset: 0; }
 .home-banner .hero-art img { object-position: center; filter: none; }
+.hero-print,
+.hero-play {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero-print { pointer-events: none; }
+.hero-play {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: crosshair;
+}
+.hero-play:focus-visible { outline-offset: -4px; }
+.home-banner .hero-credit { z-index: 1; }
 .selected-work .section-head h1 {
   font: 650 clamp(2.8rem, 5vw, 5.5rem)/1 var(--display);
   text-transform: uppercase;
