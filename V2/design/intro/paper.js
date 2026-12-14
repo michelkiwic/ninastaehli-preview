@@ -2,8 +2,10 @@
 const photo = document.querySelector(".source");
 const stage = document.querySelector("canvas");
 const ctx = stage.getContext("2d");
+const poster = document.querySelector(".poster");
 const motion = document.querySelector(".motion");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const blackPaper = document.documentElement.dataset.paper === "black";
 const blue = getComputedStyle(document.documentElement).getPropertyValue("--blue").trim();
 const rad = Math.PI / 180;
 
@@ -21,10 +23,14 @@ function cutPaper() {
   print.drawImage(photo, 0, 0);
   const pixels = print.getImageData(0, 0, print.canvas.width, print.canvas.height);
   const { data } = pixels;
+  // Keep the edges of the black shoes and hair visible against the dark paper.
+  const shadowFloor = blackPaper ? 30 : 0;
+  const printScale = (255 - shadowFloor) / 255;
   for (let i = 0; i < data.length; i += 4) {
     const gray = data[i] * .26 + data[i + 1] * .64 + data[i + 2] * .1;
     const grain = (Math.random() - .5) * 28;
-    data[i] = data[i + 1] = data[i + 2] = (gray - 50) * 1.31 + grain;
+    const tone = Math.max(0, (gray - 50) * 1.31 + grain);
+    data[i] = data[i + 1] = data[i + 2] = shadowFloor + tone * printScale;
   }
   print.putImageData(pixels, 0, 0);
 
@@ -37,7 +43,7 @@ function cutPaper() {
     tile.data.set([value, value, value, 255], i * 4);
   }
   texture.putImageData(tile, 0, 0);
-  stage.parentElement.style.setProperty("--tooth", "url(" + texture.canvas.toDataURL() + ")");
+  poster.style.setProperty("--tooth", "url(" + texture.canvas.toDataURL() + ")");
 
   function cut(path, x, y, w, h, pinX, pinY) {
     const piece = sheet(w, h);
@@ -93,8 +99,15 @@ function ease(time, start, end) {
 let pieces;
 let width, height;
 let pointerX = 0, pointerY = 0, driftX = 0, driftY = 0;
+let cursorTravel;
 const duration = 13;
 
+function updateParallax() {
+  const offsetX = cursorTravel * driftX;
+  const offsetY = cursorTravel * driftY;
+  poster.style.setProperty("--cursor-x", offsetX.toFixed(2) + "px");
+  poster.style.setProperty("--cursor-y", offsetY.toFixed(2) + "px");
+}
 // In flight the newspaper stays whole. Extra feet kick out from behind the
 // fold, then two more heads pop out of the collar like a strip of contact prints.
 function flight(t, amount, angle, scale) {
@@ -213,9 +226,10 @@ function draw(t) {
   const tilt = wings * ((portrait ? 0 : -14) + 10 * Math.sin(beat * 4) + driftX * 6) + sun * driftX * 4;
   const shake = Math.sin(beat * 6);
   const push = (ease(t, 0, 1.15) - ease(t, 1.15, 3.3) - .42 * (ease(t, 3.3, 3.82) - lift));
-  const cx = width * (.51 + (portrait ? .012 : .038) * push + driftX * .012 + (portrait ? .01 : .06) * wings
-    + (portrait ? .013 : .045) * wings * Math.cos(beat * 4));
-  const cy = height * (.47 - (portrait ? .026 : .02) * push + driftY * .012 + .011 * shake - .013 * flying);
+  const cx = width * (.51 + (portrait ? .012 : .038) * push + (portrait ? .01 : .06) * wings
+    + (portrait ? .013 : .045) * wings * Math.cos(beat * 4)) + driftX * cursorTravel * 1.65;
+  const cy = height * (.47 - (portrait ? .026 : .02) * push + .011 * shake - .013 * flying)
+    + driftY * cursorTravel * 1.65;
   ctx.clearRect(0, 0, width, height);
   ctx.save();
   ctx.translate(cx, cy);
@@ -247,8 +261,12 @@ function frame(now) {
   const dt = lastFrame === undefined ? 0 : Math.min(.09, (now - lastFrame) / 1000);
   lastFrame = now;
   time = (time + dt) % duration;
-  driftX = mix(driftX, pointerX, 1 - Math.exp(-dt * 6));
-  driftY = mix(driftY, pointerY, 1 - Math.exp(-dt * 6));
+  if (driftX !== pointerX || driftY !== pointerY) {
+    const follow = 1 - Math.exp(-dt * 8);
+    driftX = Math.abs(driftX - pointerX) < .001 ? pointerX : mix(driftX, pointerX, follow);
+    driftY = Math.abs(driftY - pointerY) < .001 ? pointerY : mix(driftY, pointerY, follow);
+    updateParallax();
+  }
   draw(time);
   request = requestAnimationFrame(frame);
 }
@@ -266,6 +284,8 @@ function syncPlayback() {
 function resize() {
   width = stage.clientWidth;
   height = stage.clientHeight;
+  cursorTravel = Math.min(12, width * .02, height * .02);
+  updateParallax();
   const density = Math.min(window.devicePixelRatio || 1, 2, 2600 / Math.max(width, height));
   stage.width = Math.round(width * density);
   stage.height = Math.round(height * density);
@@ -279,12 +299,12 @@ async function start() {
   resize();
   photo.style.opacity = 0;
   new ResizeObserver(resize).observe(stage);
-  document.addEventListener("pointermove", e => {
-    if (e.pointerType === "touch") return;
+  poster.addEventListener("pointermove", e => {
+    if (e.pointerType === "touch" || reduced.matches) return;
     pointerX = e.clientX / width * 2 - 1;
     pointerY = e.clientY / height * 2 - 1;
   });
-  document.addEventListener("pointerleave", () => { pointerX = pointerY = 0; });
+  poster.addEventListener("pointerleave", () => { pointerX = pointerY = 0; });
   motion.hidden = false;
   motion.addEventListener("click", () => {
     playing = !playing;
@@ -292,6 +312,11 @@ async function start() {
   });
   reduced.addEventListener("change", () => {
     playing = !reduced.matches;
+    if (reduced.matches) {
+      pointerX = pointerY = driftX = driftY = 0;
+      updateParallax();
+      draw(time);
+    }
     syncPlayback();
   });
   document.addEventListener("visibilitychange", syncPlayback);
