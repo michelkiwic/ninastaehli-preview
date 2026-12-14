@@ -1,6 +1,6 @@
 (() => {
   const page = new URL(location.href);
-  const visitKey = "nina-v2-collage-entrance-seen";
+  const visitKey = "nina-v2-paper-entrance-seen";
   try {
     if (page.searchParams.get("enter") === "1") {
       sessionStorage.setItem(visitKey, "1");
