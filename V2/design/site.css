@@ -529,3 +529,23 @@ dialog { border: 0; color: var(--ink); }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; }
 }
 
+
+/* Homepage artwork and series */
+.home-banner { min-height: clamp(367px, 32.67vw, 513px); }
+.home-banner .hero-art { inset: 0; }
+.home-banner .hero-art img { object-position: center; filter: none; }
+.selected-work .section-head h1 {
+  font: 650 clamp(2.8rem, 5vw, 5.5rem)/1 var(--display);
+  text-transform: uppercase;
+}
+.home-series { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1000px) {
+  .home-banner { min-height: clamp(320px, 38.67vw, 413px); }
+}
+@media (max-width: 700px) {
+  .home-banner { min-height: 0; aspect-ratio: 1.5; }
+  .home-banner .hero-art img { object-position: center; }
+}
+@media (max-width: 480px) {
+  .home-series { grid-template-columns: 1fr; }
+}
