@@ -27,7 +27,6 @@ const envelope = (time, riseStart, riseEnd, fallStart, fallEnd) =>
   ease(time, riseStart, riseEnd) - ease(time, fallStart, fallEnd);
 
 let effect;
-let print;
 let heads;
 let visible = false;
 let timer;
@@ -36,27 +35,13 @@ let hovered = -1;
 let firstSurprise = true;
 let width, height, density, scale, left, top;
 
-function makePrint() {
-  const sheet = document.createElement("canvas");
-  sheet.width = photo.naturalWidth;
-  sheet.height = photo.naturalHeight;
-  const paper = sheet.getContext("2d");
-  paper.drawImage(photo, 0, 0);
-  const pixels = paper.getImageData(0, 0, sheet.width, sheet.height);
-  const { data } = pixels;
-  for (let i = 0; i < data.length; i += 4) {
-    const gray = data[i] * .24 + data[i + 1] * .67 + data[i + 2] * .09;
-    data[i] = data[i + 1] = data[i + 2] = (gray - 18) * 1.16;
-  }
-  paper.putImageData(pixels, 0, 0);
-  print = sheet;
-
-  heads = portraits.map(({ center, box, outline }) => {
+function prepareCutouts() {
+  const resolution = photo.naturalWidth / photoWidth;
+  return portraits.map(({ center, box, outline }) => {
     const [x, y, w, h] = box;
     const mask = new Path2D(outline);
     const pieces = Array.from({ length: bands }, (_, index) => {
       const strip = document.createElement("canvas");
-      const resolution = sheet.width / photoWidth;
       strip.width = Math.ceil(w * resolution);
       strip.height = Math.ceil(h * resolution);
       const slice = strip.getContext("2d");
@@ -75,7 +60,7 @@ function makePrint() {
         slice.closePath();
         slice.clip();
       }
-      slice.drawImage(sheet, 0, 0, photoWidth, photoHeight);
+      slice.drawImage(photo, 0, 0, photoWidth, photoHeight);
       return strip;
     });
     return { center, box, mask, whole: pieces[0], pieces: pieces.slice(1) };
@@ -167,10 +152,6 @@ function paint(now) {
   ctx.clearRect(0, 0, width, height);
   ctx.translate(left, top);
   ctx.scale(scale, scale);
-  ctx.globalAlpha = envelope(elapsed, 0, .21, effect.duration - .42, effect.duration);
-  ctx.drawImage(print, 0, 0, photoWidth, photoHeight);
-  ctx.globalAlpha = 1;
-
   if (effect.index === null) {
     chorus(elapsed);
   } else {
@@ -188,7 +169,7 @@ function halt() {
 }
 
 function play(index) {
-  if (!visible || document.hidden || reduced.matches || !print) return;
+  if (!visible || document.hidden || reduced.matches || !heads) return;
   clearTimeout(timer);
   cancelAnimationFrame(frame);
   canvas.hidden = false;
@@ -218,7 +199,7 @@ function sync() {
 async function start() {
   if (!ctx) return;
   await photo.decode();
-  makePrint();
+  heads = prepareCutouts();
   measure();
   trigger.addEventListener("pointermove", event => {
     if (event.pointerType === "touch") return;

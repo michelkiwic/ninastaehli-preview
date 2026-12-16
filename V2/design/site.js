@@ -6,6 +6,14 @@ const counter = lightbox.querySelector(".lightbox-counter");
 const caption = lightbox.querySelector(".lightbox-caption");
 const steps = [...lightbox.querySelectorAll("[data-step]")];
 
+document.querySelector("[data-page-back]")?.addEventListener("click", (event) => {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+  if (!document.referrer || new URL(document.referrer).origin !== location.origin) return;
+  if (!(window.navigation?.canGoBack ?? history.length > 1)) return;
+  event.preventDefault();
+  history.back();
+});
+
 menuButton.addEventListener("click", () => {
   menu.showModal();
   menuButton.setAttribute("aria-expanded", "true");
