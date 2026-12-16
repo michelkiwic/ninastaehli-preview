@@ -82,6 +82,11 @@ html:has(.film-player:target) { scroll-behavior: auto; }
   letter-spacing: -.052em;
 }
 .brand { display: flex; align-items: center; gap: .24em; }
+.brand > a:first-child,
+.brand > a:first-child:hover,
+.brand > a:first-child:focus-visible {
+  text-decoration: none;
+}
 .brand-portrait {
   position: relative;
   display: block;

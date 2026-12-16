@@ -83,6 +83,11 @@ img { display: block; height: auto; }
   text-decoration: none;
   white-space: nowrap;
 }
+.brand > a:first-child,
+.brand > a:first-child:hover,
+.brand > a:first-child:focus-visible {
+  text-decoration: none;
+}
 .site-nav, .header-actions, .languages {
   display: flex;
   align-items: center;
