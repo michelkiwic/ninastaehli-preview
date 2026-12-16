@@ -58,7 +58,7 @@ h1 span:last-child {
   right: calc(var(--edge) + .009em);
   --depth: 1.15;
 }
-.entrance span, .controls-row, .paper-switch {
+.entrance span {
   translate: calc(var(--cursor-x) * var(--depth)) calc(var(--cursor-y) * var(--depth));
 }
 .source {
@@ -129,7 +129,7 @@ canvas, .entrance { position: absolute; inset: 0; width: 100%; height: 100%; }
   color: var(--paper);
 }
 .entrance:focus-visible { outline: none; }
-.controls, .controls-row, .languages { display: flex; align-items: center; }
+.controls, .controls-row { display: flex; align-items: center; }
 .controls {
   position: absolute;
   top: var(--margin);
@@ -140,41 +140,22 @@ canvas, .entrance { position: absolute; inset: 0; width: 100%; height: 100%; }
   font: bold clamp(14px, 1.12vw, 24px)/1 Arial, Helvetica, sans-serif;
 }
 .controls-row {
-  --depth: .32;
-  gap: clamp(18px, 2.4vw, 52px);
+  gap: clamp(8px, 1vw, 18px);
 }
 .controls a, .motion { color: inherit; pointer-events: auto; }
 .controls .paper-switch {
-  --depth: .45;
-  display: flex;
-  align-items: center;
-  gap: .55em;
-  padding-inline: .5em;
-  margin-right: -.5em;
-  min-height: 36px;
+  box-sizing: border-box;
   text-decoration: none;
 }
 .paper-switch::before {
   content: "";
-  width: .9em;
+  width: 43%;
   aspect-ratio: 1;
   border: 1px solid currentColor;
   border-radius: 50%;
   background: linear-gradient(90deg, currentColor 50%, transparent 50%);
 }
-.controls .paper-switch:hover { text-decoration: underline; text-underline-offset: .2em; }
-.languages a {
-  display: flex;
-  align-items: center;
-  height: 44px;
-  padding-left: .72em;
-  text-decoration: none;
-}
-.languages span { color: var(--blue); }
-.languages span::after { content: "/"; margin-left: .72em; color: var(--ink); font-weight: 400; }
-.languages a:hover { color: var(--blue); text-decoration: underline; }
-[data-paper="black"] .languages span, [data-paper="black"] .languages a:hover { color: var(--focus); }
-.motion {
+.motion, .paper-switch {
   display: grid;
   place-items: center;
   width: clamp(42px, 3.25vw, 72px);
@@ -188,7 +169,7 @@ canvas, .entrance { position: absolute; inset: 0; width: 100%; height: 100%; }
 [hidden], .motion .play, .motion.paused .pause { display: none; }
 .motion.paused .play { display: initial; }
 .motion svg { width: 53%; }
-.motion:hover { background-color: var(--ink); color: var(--paper); border-color: var(--ink); }
+.motion:hover, .controls .paper-switch:hover { background-color: var(--ink); color: var(--paper); border-color: var(--ink); }
 .controls :focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 
 @media (max-aspect-ratio: 6/5) {
@@ -207,12 +188,10 @@ canvas, .entrance { position: absolute; inset: 0; width: 100%; height: 100%; }
 @media (max-width: 700px) {
   .controls { font-size: 13px; }
   .controls-row { gap: 14px; }
-  .motion { width: 38px; }
+  .motion, .paper-switch { width: 38px; }
 }
 @media (max-width: 355px) {
   .controls-row { gap: 8px; }
-  .languages span::after { margin-left: .45em; }
-  .languages a { padding-left: .45em; }
 }
 @media (prefers-reduced-motion: reduce) {
   .entrance span { transition: none; }
