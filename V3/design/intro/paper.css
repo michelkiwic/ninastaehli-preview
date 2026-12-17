@@ -1,0 +1,198 @@
+@font-face {
+  font-family: Oswald;
+  src: url("../fonts/oswald-variable.woff2") format("woff2");
+  font-weight: 200 700;
+  font-display: swap;
+}
+
+:root {
+  --blue: #386b90;
+  --ink: #0c0c0c;
+  --paper: #f7f7f7;
+  --focus: var(--blue);
+  --grain-opacity: .055;
+  --edge: min(4vw, 6svh);
+  --margin: min(4vw, 5svh);
+  color-scheme: light;
+}
+:root[data-paper="black"] {
+  --ink: #f4f4f4;
+  --paper: #080808;
+  --focus: #afcde2;
+  --grain-opacity: .045;
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Oswald, "Arial Narrow", sans-serif;
+}
+.poster {
+  --cursor-x: 0px;
+  --cursor-y: 0px;
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  isolation: isolate;
+  overflow: hidden;
+  user-select: none;
+}
+h1 {
+  margin: 0;
+  font-size: min(20vw, 31.7vh);
+  font-size: min(20vw, 31.7dvh);
+  font-weight: 700;
+  letter-spacing: -.056em;
+  line-height: .87;
+  text-transform: uppercase;
+}
+h1 span { position: absolute; }
+h1 span:first-child {
+  top: calc(var(--margin) - .055em);
+  left: calc(var(--edge) - .045em);
+  --depth: .85;
+}
+h1 span:last-child {
+  bottom: calc(var(--margin) + .01em);
+  right: calc(var(--edge) + .009em);
+  --depth: 1.15;
+}
+.entrance span {
+  translate: calc(var(--cursor-x) * var(--depth)) calc(var(--cursor-y) * var(--depth));
+}
+.source {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(70vw, 115vh);
+  height: auto;
+  mix-blend-mode: multiply;
+  filter: grayscale(1) contrast(1.25);
+  transform: translate(-48%, -50%) rotate(-22deg);
+}
+[data-paper="black"] .source {
+  mix-blend-mode: normal;
+  /* The still has a cut edge too, for the first paint or when canvas is unavailable. */
+  clip-path: polygon(
+    11% 25.6%, 36.1% 22%, 36.4% 26.8%, 48.7% 26.9%, 50.2% 14.5%, 73.3% 18.6%,
+    73.1% 26.7%, 74% 28%, 76% 27.5%, 77.4% 29%, 79.5% 33.2%, 82.4% 36.5%,
+    84.4% 41.5%, 85.9% 46.3%, 88.4% 43.1%, 91% 42.4%, 94.8% 42.9%, 97.4% 45.4%,
+    98.4% 49.9%, 97% 54%, 94.9% 56.3%, 92.4% 57%, 90% 55.8%, 86% 54%, 85.3% 59%,
+    85.5% 70.4%, 76% 70%, 74% 74.4%, 72% 73%, 69% 74.2%, 66.5% 72.4%, 64.9% 69.2%,
+    58.2% 70.6%, 56.6% 68.2%, 37.5% 67.7%, 37.1% 68.1%, 11% 71%, 11.2% 68.9%,
+    7.8% 70.5%, 4.4% 74.1%, 2.2% 75.4%, 1.4% 74.6%, 2.1% 72.3%, 3.8% 69.4%,
+    7.4% 67.4%, 8.3% 63.6%, 9.5% 61.9%, 11.2% 61%, 11.2% 49%, 11.1% 41.9%,
+    9.6% 39.9%, 9.1% 36.8%, 7.1% 34.3%, 5% 31.7%, 3.9% 29%, 4.2% 27.7%,
+    5.3% 27.9%, 7.7% 30.5%, 9.1% 32.3%, 11% 32.9%
+  );
+}
+/* Use the grain of a blank area of the same sheet across the printed poster. */
+.poster::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--tooth);
+  background-position: calc(var(--cursor-x) * .15) calc(var(--cursor-y) * .15);
+  opacity: var(--grain-opacity);
+}
+canvas, .entrance { position: absolute; inset: 0; width: 100%; height: 100%; }
+.entrance {
+  cursor: pointer;
+  text-decoration: none;
+  color: white;
+  -webkit-tap-highlight-color: transparent;
+}
+.entrance span {
+  --depth: .6;
+  position: absolute;
+  bottom: calc(var(--margin) + min(1.3vw, 1.8dvh));
+  left: var(--edge);
+  display: flex;
+  align-items: center;
+  gap: .85em;
+  padding: .38em .62em .44em;
+  background: var(--blue);
+  font-weight: 650;
+  font-size: clamp(20px, min(3.2vw, 5.2dvh), 85px);
+  text-transform: uppercase;
+  letter-spacing: -.025em;
+  line-height: 1;
+  transform: rotate(-5deg);
+  transition: transform .24s cubic-bezier(.2,.82,.22,1.3), background-color .18s;
+}
+.entrance svg { width: .84em; height: .84em; }
+.entrance span:hover, .entrance:focus-visible span {
+  transform: rotate(0) scale(1.07);
+  background: var(--ink);
+  color: var(--paper);
+}
+.entrance:focus-visible { outline: none; }
+.controls, .controls-row { display: flex; align-items: center; }
+.controls {
+  position: absolute;
+  top: var(--margin);
+  right: var(--edge);
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+  font: bold clamp(14px, 1.12vw, 24px)/1 Arial, Helvetica, sans-serif;
+}
+.controls-row {
+  gap: clamp(8px, 1vw, 18px);
+}
+.controls a, .motion { color: inherit; pointer-events: auto; }
+.controls .paper-switch {
+  box-sizing: border-box;
+  text-decoration: none;
+}
+.paper-switch::before {
+  content: "";
+  width: 43%;
+  aspect-ratio: 1;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+.motion, .paper-switch {
+  display: grid;
+  place-items: center;
+  width: clamp(42px, 3.25vw, 72px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: transparent;
+  border: 1.5px solid;
+  padding: 0;
+  cursor: pointer;
+}
+[hidden], .motion .play, .motion.paused .pause { display: none; }
+.motion.paused .play { display: initial; }
+.motion svg { width: 53%; }
+.motion:hover, .controls .paper-switch:hover { background-color: var(--ink); color: var(--paper); border-color: var(--ink); }
+.controls :focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+
+@media (max-aspect-ratio: 6/5) {
+  h1 { font-size: 22vw; }
+  .entrance span { font-size: 3.9vw; }
+}
+@media (max-aspect-ratio: 13/20) {
+  :root { --margin: 4.5svh; --edge: 5vw; }
+  h1 { font-size: 31.6vw; }
+  .source { width: min(120vw, 62vh); transform: translate(-48%, -50%) rotate(-59deg); }
+  .entrance span {
+    bottom: calc(var(--margin) + 31vw);
+    font-size: 5.75vw;
+  }
+}
+@media (max-width: 700px) {
+  .controls { font-size: 13px; }
+  .controls-row { gap: 14px; }
+  .motion, .paper-switch { width: 38px; }
+}
+@media (max-width: 355px) {
+  .controls-row { gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entrance span { transition: none; }
+}

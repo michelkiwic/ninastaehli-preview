@@ -1,0 +1,341 @@
+/* This sheet is included only by the two homepage translations. */
+/* Contain the rotating paper and the off-axis film echoes at the edge of
+   the sheet, including while the visitor scrolls a narrow viewport. */
+body { position: relative; overflow-x: clip; }
+html { overflow-x: clip; }
+.more-work, .home-series, .home-index a { position: relative; }
+.paper-scene {
+  display: block;
+  position: absolute;
+  pointer-events: none;
+  z-index: 30;
+}
+.home-banner .hero-art { z-index: 0; }
+.hero-video-toggle { z-index: 1; }
+.hero-art[aria-disabled="false"] .hero-video { cursor: crosshair; }
+.hero-art:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+/* A little blue ink under the existing lettering. */
+.site-nav a::after { transition: none; }
+.brand > a:first-child,
+.brand > a:first-child:hover,
+.brand > a:first-child:focus-visible {
+  text-decoration: none;
+}
+.footer-inner nav a:is(:hover, :focus-visible) {
+  text-decoration: underline var(--accent) .075em;
+  text-underline-offset: .17em;
+}
+.home-banner .hero-credit:is(:hover, :focus-visible) {
+  transform: rotate(-5deg);
+  background: var(--paper-cut-shadow);
+  color: white;
+}
+.home-series .art-card:hover:not(:has(figure:hover)):not(:focus-visible) figure {
+  transform: none;
+  box-shadow: none;
+}
+
+/* The project previews still rise from the original negative. */
+.film-peek.projecting .film-print {
+  background: var(--paper-cut-shadow);
+  box-shadow: -.38em .4em var(--accent), -.76em .8em #386b90;
+}
+.film-print video { position: relative; z-index: 1; }
+.film-caption { z-index: 2; }
+
+/* A temporary screen. Only the picture, ticket and close circle take clicks. */
+.cinema-portal {
+  --blue: #386b90;
+  --pale: #94bfdc;
+  position: absolute;
+  z-index: 31;
+  aspect-ratio: 1;
+  pointer-events: none;
+  container-type: inline-size;
+  translate: -50% -50%;
+  rotate: var(--tilt);
+  animation: unfold .55s var(--spring) both;
+}
+.cinema-portal::before, .cinema-portal::after {
+  content: "";
+  position: absolute;
+  inset: 18% 1%;
+  border-radius: 50%;
+  border: 1.6cqw solid var(--blue);
+  animation: ink-ripple .85s ease-out both;
+}
+.cinema-portal::after { animation-delay: .13s; border-color: var(--pale); }
+@keyframes ink-ripple {
+  0% { opacity: 0; transform: scale(.2, .07); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.37, 1.4); }
+}
+@keyframes unfold {
+  0% { transform: scale(.04,.014) rotate(-23deg); }
+  32% { transform: scale(.94,.1) rotate(4deg); }
+  78% { transform: scale(.98,1.05); }
+  100% { transform: none; }
+}
+.cinema-portal.leaving {
+  animation: fold .37s cubic-bezier(.58,.03,.87,.57) both;
+}
+@keyframes fold {
+  45% { transform: scale(1.07,.15) rotate(4deg); }
+  100% { transform: scale(.01,.01) rotate(19deg); opacity: 0; }
+}
+.portal-paper, .portal-ticket {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  pointer-events: none;
+  text-decoration: none;
+  color: #fff;
+}
+.portal-paper canvas {
+  display: block;
+  position: absolute;
+  height: auto;
+  filter: grayscale(1) drop-shadow(-1.1cqw 1cqw 0 var(--blue));
+}
+/* The back layer tilts with the visitor's hand. Keep the ticket stationary. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .portal-paper {
+    rotate: calc(var(--lean) * -.66);
+    translate: 0 var(--lift);
+    transition: rotate .4s ease-out, translate .4s ease-out;
+  }
+}
+.portal-aperture {
+  position: absolute;
+  display: block;
+  inset: 21.875% 0;
+  padding: 1.45cqw;
+  background: var(--blue);
+  box-shadow: -1.4cqw 1.55cqw var(--pale);
+  transition: scale .28s var(--spring);
+}
+.portal-aperture video {
+  filter: grayscale(1);
+  transition: filter 240ms ease-out;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #121212;
+}
+.portal-aperture video:hover { filter: grayscale(0); }
+@media (prefers-reduced-motion: reduce) {
+  .portal-aperture video { transition: none; }
+}
+.portal-caption {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: .75em;
+  bottom: 17%;
+  right: 4%;
+  padding: .39em .64em .46em;
+  color: white;
+  background: var(--blue);
+  box-shadow: -.22em .22em #090909;
+  font: 650 clamp(14px, 5.2cqw, 26px)/1.08 var(--display);
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: -.015em;
+  max-width: 98%;
+  rotate: 4deg;
+  transition: rotate .22s var(--spring);
+  animation: rubber-stamp .35s .52s var(--spring) backwards;
+}
+.portal-caption span { font: 500 1em/1 Arial, sans-serif; }
+@keyframes rubber-stamp {
+  from { opacity: 0; transform: translateY(-30%) rotate(18deg) scale(1.7); }
+}
+.portal-close, .screening-close {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  z-index: 2;
+  width: clamp(32px, 9cqw, 46px);
+  aspect-ratio: 1;
+  right: -2%;
+  top: 16%;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #0b0b0b;
+  color: white;
+  font: 400 clamp(22px, 6cqw, 32px)/1 Arial, sans-serif;
+  padding: 0;
+}
+.cinema-portal:not(.leaving) :is(.portal-aperture, .portal-caption, .portal-close) {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.portal-close:hover, .screening-close:hover { background: #386b90; }
+.portal-ticket:is(:hover, :focus-visible) .portal-caption {
+  rotate: -2deg;
+  background: white;
+  color: #111;
+}
+.portal-ticket:is(:hover, :focus-visible) .portal-aperture { scale: 1.045; }
+.portal-ticket:focus-visible { outline: none; }
+.portal-ticket:focus-visible .portal-aperture { outline: 3px solid white; }
+
+/* The hands unfurl from behind a lenticular screen. */
+.iris .portal-paper {
+  inset: -18%;
+  width: 136%;
+  height: 136%;
+  scale: 1 .76;
+  animation: turn-hands 28s linear infinite;
+}
+.iris .spoke { position: absolute; inset: 0; rotate: var(--turn); }
+.iris .ray {
+  width: 16.8%;
+  left: 41.6%;
+  top: 71%;
+  transform-origin: 50% 0;
+  animation: open-hand .45s var(--beat) var(--spring) backwards,
+    wave-hand 2.8s calc(.55s + var(--beat) * 3) infinite ease-in-out;
+}
+@keyframes turn-hands { to { transform: rotate(360deg); } }
+@keyframes open-hand { from { transform: rotate(28deg) scale(.05); } }
+@keyframes wave-hand { 50% { transform: rotate(-9deg) scale(1.04, .86); } }
+.iris .portal-aperture {
+  border-radius: 50%;
+  overflow: hidden;
+  padding: 2.6%;
+  box-shadow: 0 0 0 .7cqw white, 0 0 0 2cqw var(--blue);
+}
+.iris video { border-radius: 50%; }
+.iris .portal-close { top: 21%; right: 1%; }
+.iris .portal-caption { bottom: 14%; right: 9%; }
+
+/* A moving ring of actual masks turns behind the small circular screen. */
+.zoetrope .portal-aperture {
+  inset: 23% 10%;
+  padding: 1.4cqw;
+  background: #101010;
+  border: 1.7cqw solid var(--pale);
+  box-shadow: 0 0 0 1.2cqw #101010, -1.6cqw 2cqw var(--blue);
+  border-radius: 50%;
+}
+.zoetrope video { border-radius: 50%; }
+.zoetrope .portal-caption { right: 14%; bottom: 20%; max-width: 77%; }
+.zoetrope .portal-close { top: 21%; right: 10%; }
+
+/* A pile of blue contact prints spirals out of a single negative. */
+.tunnel .echo {
+  display: block;
+  position: absolute;
+  inset: 21.875% 0;
+  background: var(--blue) center/cover;
+  background-blend-mode: luminosity;
+  border: 1.2cqw solid var(--pale);
+  box-shadow: -1cqw 1cqw var(--blue);
+  transform-origin: 15% 72%;
+  transform: translate(calc(var(--copy) * -2%), calc(var(--copy) * 3%))
+    rotate(calc(var(--copy) * -8deg)) scale(calc(1 - var(--copy) * .04));
+  animation: fan-prints .62s .1s var(--spring) backwards;
+}
+@keyframes fan-prints { from { transform: rotate(5deg) scale(.68); } }
+.tunnel .portal-aperture { rotate: 3deg; }
+.tunnel .portal-caption { rotate: -5deg; }
+
+/* Nina first wears the film in her glasses. It expands into a projection. */
+.spectacles .projectionist {
+  width: 106%;
+  left: -3%;
+  top: 4%;
+  rotate: -90deg;
+  filter: grayscale(1) drop-shadow(-1.8cqw -2.4cqw var(--blue)) drop-shadow(1.2cqw 2cqw var(--pale));
+}
+.spectacles .lens {
+  position: absolute;
+  background: var(--blue) center/cover;
+  background-blend-mode: luminosity;
+  width: 23%;
+  height: 16%;
+  border: 1.1cqw solid var(--blue);
+  border-radius: 43% 48% 46% 41%;
+  left: 13%;
+  top: 33%;
+  rotate: -6deg;
+}
+.spectacles .lens.right { left: 44%; top: 30%; width: 27%; height: 18%; }
+.spectacles .portal-aperture {
+  inset: 24% 4%;
+  rotate: -5deg;
+  animation: through-lenses .7s .78s var(--spring) backwards;
+}
+.spectacles .portal-caption { animation-delay: 1.28s; }
+@keyframes through-lenses {
+  from { transform: translate(-14%,-15%) scale(.02); opacity: 0; }
+  40% { transform: translate(-12%,-10%) scale(.8,.3); opacity: 1; }
+}
+
+/* A walking screen. */
+.walker .portal-paper .foot { width: 22%; top: 71%; animation: kick-step .64s infinite alternate ease-in-out; }
+.foot.left { left: 13%; rotate: -78deg; }
+.foot.right { right: 13%; rotate: -106deg; animation-delay: -.64s !important; }
+@keyframes kick-step { to { transform: translateX(24%) rotate(-24deg); } }
+.walker .arm { width: 20%; top: 42%; animation: wave-hand 1.1s infinite; }
+.walker .arm.left { left: -13%; rotate: 32deg; scale: -1 1; }
+.walker .arm.right { right: -13%; rotate: -41deg; }
+.walker .passenger { width: 34%; left: 30%; top: -4%; rotate: -95deg; animation: look-around 2s infinite; }
+@keyframes look-around { 50% { transform: translateY(28%) rotate(13deg); } }
+.walker .portal-aperture { border: 1.1cqw solid #121212; padding: 1.8cqw; }
+
+.home-screening {
+  width: min(91vw, 1050px);
+  max-width: none;
+  max-height: 93dvh;
+  color: white;
+  background: #090909;
+  border: clamp(5px,.8vw,11px) solid #386b90;
+  padding: 0;
+  box-shadow: -7px 8px #94bfdc;
+}
+.home-screening::backdrop { background: rgb(0 0 0 / .84); }
+.screening-film { display: block; width: 100%; max-height: 71dvh; }
+.screening-close { right: 10px; top: 10px; width: 40px; }
+.screening-title {
+  padding: .6em .8em;
+  display: flex;
+  gap: 1em;
+  align-items: center;
+  justify-content: space-between;
+  text-transform: uppercase;
+  font: 650 clamp(18px, 2.3vw, 32px)/1.1 var(--display);
+}
+.screening-title a { color: #94bfdc; white-space: nowrap; text-decoration: none; }
+@media (max-width: 600px) {
+  .portal-caption { font-size: 13px; }
+  .portal-close { width: 32px; }
+}
+@container (max-width: 255px) {
+  .cinema-portal .portal-caption {
+    font-size: clamp(11px, 6cqw, 14px);
+    width: max-content;
+    max-width: 110%;
+    bottom: auto;
+    top: 73%;
+    right: 50%;
+    translate: 50% 0;
+    padding: .3em .55em;
+    gap: .45em;
+    text-wrap: balance;
+  }
+  .zoetrope .portal-close { top: 11%; right: 1%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-video { cursor: default; }
+  .paper-scene, .cinema-portal { display: none; }
+}
+
