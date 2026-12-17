@@ -68,3 +68,34 @@ lightbox.addEventListener("keydown", (event) => {
 });
 lightbox.addEventListener("close", () => image.removeAttribute("src"));
 
+const humorLink = document.querySelector(".site-nav .humor-link");
+if (humorLink) {
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  let timer;
+  function scheduleHeads() {
+    timer = setTimeout(playHeads, 9000 + Math.random() * 14000);
+  }
+
+  function playHeads() {
+    if (humorLink.classList.contains("show-heads")) return;
+    clearTimeout(timer);
+    const bounds = humorLink.getBoundingClientRect();
+    if (document.hidden || reducedMotion.matches || !bounds.width || bounds.bottom <= 0 || bounds.top >= innerHeight) {
+      scheduleHeads();
+      return;
+    }
+    humorLink.classList.add("show-heads");
+    timer = setTimeout(() => {
+      humorLink.classList.remove("show-heads");
+      scheduleHeads();
+    }, 2680);
+  }
+
+  const portraits = [...humorLink.querySelectorAll(".humor-heads img")];
+  if (portraits.length === 2) Promise.all(portraits.map(img => img.decode())).then(() => {
+    humorLink.addEventListener("pointerenter", playHeads);
+    humorLink.addEventListener("focus", playHeads);
+    scheduleHeads();
+  }, () => {});
+}
