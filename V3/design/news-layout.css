@@ -85,7 +85,7 @@
 }
 
 .source-news .block-news .copy-column .news-image-link img[src*="Bunny-Nina-Staehli-Zug-Kultur-neu"] {
-  object-position: 50% 12%;
+  object-position: 50% 0%;
 }
 
 @media (max-width: 760px) {
