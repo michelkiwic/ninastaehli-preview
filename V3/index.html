@@ -13,10 +13,9 @@
   <link rel="stylesheet" href="/ninastaehli-preview/V3/design/site.css">
   <link rel="stylesheet" href="/ninastaehli-preview/V3/design/portfolio.css?v=6">
   <style>
-    body *:not(.home-series figure, .humor-label, .humor-heads img) { animation: none !important; transition: none !important; }
+    body *:not(.home-series figure, .humor-label, .humor-heads img, .intro-hover-link, .hero-credit) { animation: none !important; transition: none !important; }
     .selected-work .section-head { min-height: 0; padding-block: clamp(42px, 5vw, 82px) clamp(28px, 3vw, 48px); }
     .more-work { grid-template-columns: 1fr; }
-    .home-banner .hero-credit:hover, .home-banner .hero-credit:focus-visible { transform: rotate(-5deg); }
     .menu-button:hover, .menu-primary a:hover { transform: none; }
   </style>
   <script src="/ninastaehli-preview/V3/design/site.js?v=3" defer></script>
@@ -28,9 +27,10 @@
     <div class="frame header-inner">
       <div class="brand">
         <a href="/ninastaehli-preview/V3/">Nina Staehli</a>
+        <a class="intro-hover-link" href="/ninastaehli-preview/V3/intro/"><span aria-hidden="true">←</span> Play intro</a>
       </div>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="/ninastaehli-preview/V3/?enter=1" aria-current="page">Works</a>
+        <a href="/ninastaehli-preview/V3/?enter=1" aria-current="page">Work Series</a>
         <a href="/ninastaehli-preview/V3/news/">News</a>
         <a href="/ninastaehli-preview/V3/exhibitions/">Exhibitions</a>
         <a href="/ninastaehli-preview/V3/text-books/">Text+Books</a>
@@ -59,7 +59,7 @@
       </div>
       <div class="menu-columns">
         <nav class="menu-primary" aria-label="Main navigation">
-        <a href="/ninastaehli-preview/V3/?enter=1" aria-current="page">Works</a>
+        <a href="/ninastaehli-preview/V3/?enter=1" aria-current="page">Work Series</a>
         <a href="/ninastaehli-preview/V3/news/">News</a>
         <a href="/ninastaehli-preview/V3/exhibitions/">Exhibitions</a>
         <a href="/ninastaehli-preview/V3/text-books/">Text+Books</a>
@@ -107,12 +107,17 @@
     </a><a class="art-card" href="/ninastaehli-preview/V3/movies/">
       <figure><img src="/ninastaehli-preview/V3/design/excerpts/gloria-gloria.webp" alt="" loading="lazy" decoding="async"></figure>
       <div class="art-card-label"><div><h3>Big Head Movies</h3></div></div>
+    </a><a class="art-card" href="/ninastaehli-preview/V3/big-heads/">
+      <figure><img src="/ninastaehli-preview/V3/design/big-heads-panorama.webp" alt="A row of figures wearing different Big Heads" loading="lazy" decoding="async"></figure>
+      <div class="art-card-label"><div><h3>Big Heads</h3></div></div>
     </a></div>
 </section>
 <div class="frame section more-work">
   <nav class="home-index" aria-label="Explore">
   <a href="/ninastaehli-preview/V3/news/"><h2>News</h2></a>
   <a href="/ninastaehli-preview/V3/exhibitions/"><h2>Exhibitions</h2></a>
+  <a href="/ninastaehli-preview/V3/text-books/"><h2>Text+Books</h2></a>
+  <a href="/ninastaehli-preview/V3/invitations/"><h2>Invitations</h2></a>
   <a href="/ninastaehli-preview/V3/artist-statement/"><h2>About</h2></a>
   </nav>
 </div></main>

@@ -25,6 +25,28 @@ for (const dialog of [menu, lightbox]) {
 }
 
 const galleries = new Map();
+for (const preview of document.querySelectorAll(".source-news .copy-column img")) {
+  const source = preview.currentSrc || preview.src || "";
+  if (/City-of-Zug|Logo-Webseite/i.test(source)) {
+    preview.classList.add("news-logo");
+    const existingLink = preview.closest("a");
+    if (existingLink) existingLink.replaceWith(preview);
+    continue;
+  }
+  let link = preview.closest("a");
+  if (!link) {
+    link = document.createElement("a");
+    preview.before(link);
+    link.append(preview);
+  }
+  link.href = preview.src;
+  link.removeAttribute("target");
+  link.dataset.gallery = "news";
+  link.classList.add("news-image-link");
+  if (!preview.alt) {
+    preview.alt = preview.closest(".block-news")?.querySelector("h2")?.textContent ?? "News image";
+  }
+}
 for (const link of document.querySelectorAll("[data-gallery]")) {
   const name = link.dataset.gallery;
   if (!galleries.has(name)) galleries.set(name, []);
