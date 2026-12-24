@@ -40,6 +40,29 @@
 body, .menu-panel, .site-header { background: var(--paper); }
 html:has(.film-player:target) { scroll-behavior: auto; }
 .project-lead a img { width: min(100%, 1030px); }
+.work-series-project .project-lead {
+  margin-bottom: clamp(12px, 2vw, 28px);
+}
+.work-series-project .project-lead img {
+  width: 100%;
+  max-height: none;
+}
+.work-series-project .project-gallery {
+  margin-bottom: clamp(32px, 5vw, 72px);
+}
+@media (width > 760px) {
+  .project-gallery .gallery-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .project-gallery .gallery-item {
+    grid-column: span 2;
+  }
+  /* When one tile would be left over, make the final four a 2×2 block. */
+  .project-gallery .gallery-grid:has(> .gallery-item:nth-child(3n + 4):last-child)
+    > .gallery-item:nth-last-child(-n + 4) {
+    grid-column: span 3;
+  }
+}
 .lightbox {
   --ink: white;
   --muted: #ddd;
@@ -589,8 +612,27 @@ html:has(.film-player:target) { scroll-behavior: auto; }
 .excerpt-index { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 5vw; }
 .film-player { scroll-margin-block: 4vw; }
 .film-player video { display: block; width: 100%; aspect-ratio: 16/9; background: var(--ink); }
-.film-player figcaption { margin-top: .6em; font-weight: bold; }
-.film-player figcaption span { display: block; font-size: .86em; color: var(--muted); font-weight: 400; }
+.film-player:not(.movie-preview) figcaption { margin-top: .6em; font-weight: bold; }
+.film-player:not(.movie-preview) figcaption span { display: block; font-size: .86em; color: var(--muted); font-weight: 400; }
+.movie-preview figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+}
+.movie-preview figcaption > h2 {
+  margin: 0;
+  font-size: clamp(22px, 2.4vw, 36px);
+}
+.movie-preview figcaption > span {
+  font-size: 12px;
+  color: var(--accent);
+  white-space: nowrap;
+}
+@media (max-width: 650px) {
+  .movie-preview figcaption { flex-wrap: wrap; gap: 8px; }
+}
 .film-player:target video { box-shadow: -6px 6px var(--accent); }
 .film-player:target figcaption { color: var(--accent); }
 @media (max-width: 1000px) {

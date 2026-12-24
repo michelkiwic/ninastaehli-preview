@@ -47,6 +47,14 @@ for (const preview of document.querySelectorAll(".source-news .copy-column img")
     preview.alt = preview.closest(".block-news")?.querySelector("h2")?.textContent ?? "News image";
   }
 }
+document.querySelectorAll(".source-invitations .media-column img").forEach((preview, index) => {
+  const link = document.createElement("a");
+  link.href = preview.src;
+  link.dataset.gallery = "invitations";
+  if (!preview.alt) preview.alt = "Invitation postcard " + (index + 1);
+  preview.before(link);
+  link.append(preview);
+});
 for (const link of document.querySelectorAll("[data-gallery]")) {
   const name = link.dataset.gallery;
   if (!galleries.has(name)) galleries.set(name, []);

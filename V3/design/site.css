@@ -295,6 +295,7 @@ img { display: block; height: auto; }
   text-decoration: none;
 }
 .back-link:hover, .index-jump:hover { text-decoration: underline; }
+.back-link:hover { text-underline-offset: .25em; }
 .index-jump { align-self: end; justify-self: end; }
 .archive-grid { padding-bottom: 8px; }
 .project-index { scroll-margin-top: 35px; }
@@ -354,6 +355,7 @@ img { display: block; height: auto; }
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(9px, 1.25vw, 20px);
 }
+a[data-gallery] { cursor: pointer; }
 .gallery-item { min-width: 0; margin: 0; }
 .gallery-item a {
   display: grid;
@@ -361,22 +363,33 @@ img { display: block; height: auto; }
   aspect-ratio: 1.32;
   overflow: hidden;
   background: var(--surface);
-  cursor: zoom-in;
 }
 .gallery-item img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+.gallery-item img, .news-image-link img, [data-gallery="invitations"] img {
   transition: transform .35s;
 }
-.gallery-item a:hover img { transform: scale(1.03); }
+.gallery-item a:hover img,
+.news-image-link:hover img,
+[data-gallery="invitations"]:hover img { transform: scale(1.03); }
+.content-block a[data-gallery="invitations"] {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.content-block .copy-column a[data-gallery="invitations"] img { margin-bottom: 0; }
 .gallery-item figcaption { color: var(--muted); font-size: .9rem; margin-top: 7px; }
 .block-installations .gallery-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .block-installations .gallery-item:first-child { grid-column: 1 / -1; }
 .block-installations .gallery-item:first-child a { aspect-ratio: 1.55; }
 .block-installations .gallery-item:not(:first-child) a { aspect-ratio: 1.23; }
 .project-lead { margin-bottom: clamp(24px, 4.75vw, 66px); }
-.project-lead a { display: block; cursor: zoom-in; }
+.project-lead a { display: block; }
 .project-lead img { width: auto; max-height: 720px; margin-inline: auto; }
 .site-footer { background: var(--surface); border-top: 1px solid var(--line); }
 .footer-inner {
