@@ -81,7 +81,7 @@ let pieces;
 let width, height;
 let pointerX = 0, pointerY = 0, driftX = 0, driftY = 0;
 let cursorTravel;
-const duration = 13;
+const duration = 4;
 
 function updateParallax() {
   const offsetX = cursorTravel * driftX;
@@ -91,15 +91,15 @@ function updateParallax() {
 }
 // In flight the newspaper stays whole. Extra feet kick out from behind the
 // fold, then two more heads pop out of the collar like a strip of contact prints.
-function flight(t, amount, angle, scale) {
+function flight(t, angle, scale) {
   const { footA, footB, body, head } = pieces;
   const kick = Math.sin(t * Math.PI * 2);
   const flare = ease(t, .35, 1.2) - ease(t, 2.45, 3.4);
   const split = ease(t, 1.55, 2.35) - ease(t, 3.2, 3.85);
-  const speed = 1 - amount + (1 - ease(t, 0, .85)) + ease(t, 3.45, 4.25) + ease(t, 12.35, 13);
+  const speed = 1 - ease(t, 0, .85) + ease(t, 3.35, duration);
   ctx.save();
   ctx.rotate(angle * rad);
-  ctx.scale(scale * amount, scale * amount);
+  ctx.scale(scale, scale);
   // A streak of progressively fainter misregistered blue prints.
   for (let i = 4; i > 0; i--) {
     const x = -24 - speed * i * 46;
@@ -120,71 +120,8 @@ function flight(t, amount, angle, scale) {
     }
     if (split > 0) stamp(head, 861 - 123 * split, 45 + side * split * 245, side * 24 * split);
   }
-  if (amount === 1) stamp(head, 861, 45, kick * 2);
+  stamp(head, 861, 45, kick * 2);
   stamp(body, 0, 0);
-  ctx.restore();
-}
-
-// The same open spread becomes four wings, hinged on the spine.
-function butterfly(t, amount, scale) {
-  const { page, footA, footB } = pieces;
-  const flap = Math.sin((t - 4.7) * 7.2);
-  const span = 1 + .19 * flap;
-  ctx.save();
-  ctx.scale(amount * scale, amount * scale);
-  for (const side of [-1, 1]) {
-    ctx.save();
-    ctx.scale(side, 1);
-    stamp(page, 0, 50, 29 + 6 * flap, .77 * span, .52, true);
-    stamp(page, 0, 10, 29 + 6 * flap, .77 * span, .52);
-    stamp(page, 10, -70, -28 + 9 * flap, 1.12 * span, .62, true);
-    stamp(page, 0, -30, -28 + 9 * flap, 1.12 * span, .62);
-    ctx.restore();
-  }
-  stamp(footA, -55, 230, -77 + 9 * flap);
-  stamp(footB, 55, 230, -102 - 9 * flap);
-  stamp(page, -108, 38, 0, .4, .65);
-  ctx.restore();
-}
-
-// A clock of hands. The delayed growth makes the fingers unfurl in sequence.
-function flower(t, amount, scale) {
-  ctx.save();
-  ctx.scale(scale, scale);
-  ctx.rotate((t * 29 + driftX * 16) * rad);
-  for (let i = 0; i < 12; i++) {
-    const start = 8.13 + i * .052;
-    const reach = (ease(t, start, start + .52) - ease(t, 12 + i * .031, 12.64 + i * .031));
-    if (reach <= 0) continue;
-    const stretch = reach * (1.42 + .17 * Math.cos(5 * t - i * .9));
-    ctx.save();
-    ctx.rotate(i * 30 * rad);
-    stamp(pieces.hand, 19, 118 * amount, -1, 1.08 * reach, stretch, true);
-    stamp(pieces.hand, 0, 105 * amount, 0, 1.08 * reach, stretch);
-    ctx.restore();
-  }
-  ctx.restore();
-}
-
-// A passing reflection is masked to the two lenses in the original portrait.
-const glasses = new Path2D(`M1885 695 Q1880 667 1908 669 Q1935 668 1934 707
-  Q1934 730 1917 731 Q1886 729 1885 695Z M1901 755 Q1934 729 1943 773
-  Q1952 818 1914 811 Q1894 807 1894 777Z`);
-
-function reflection(t, size, angle) {
-  if (t <= 10.96 || t >= 11.76) return;
-  ctx.save();
-  ctx.rotate(angle * rad);
-  ctx.scale(size, size);
-  ctx.translate(-1885, -760);
-  ctx.clip(glasses);
-  ctx.translate(1910, mix(606, 866, (t - 10.96) / .8));
-  ctx.rotate(.55);
-  ctx.fillStyle = blue;
-  ctx.fillRect(-70, -13, 140, 27);
-  ctx.fillStyle = "white";
-  ctx.fillRect(-70, -2, 140, 7);
-  ctx.fillRect(-70, 9, 140, 2);
   ctx.restore();
 }
 
@@ -195,41 +132,17 @@ function draw(t) {
   const x = width * (portrait ? .53 : .64 - wide * .045);
   const y = height * (portrait ? .46 : .405 - wide * .036);
   const scale = Math.min(Math.hypot(x, y), height * 1.20, width * 1.24) / 2000;
-  const wingScale = Math.min(width * (portrait ? .955 : .76), height * .86) / 1600;
-  const sunScale = Math.min(width * .87, height * .606) / 1140;
-  const lift = ease(t, 3.9, 4.86);
-  const fold = ease(t, 8.13, 8.95);
-  const land = ease(t, 12.05, 13);
-  const flying = 1 - lift + land;
-  const wings = lift - fold;
-  const sun = fold - land;
-  const angle = -Math.atan2(y, x) / rad + 2.3 * Math.sin(beat * 3) + driftY * 3;
-  const tilt = wings * ((portrait ? 0 : -14) + 10 * Math.sin(beat * 4) + driftX * 6) + sun * driftX * 4;
-  const shake = Math.sin(beat * 6);
-  const push = (ease(t, 0, 1.15) - ease(t, 1.15, 3.3) - .42 * (ease(t, 3.3, 3.82) - lift));
-  const cx = width * (.51 + (portrait ? .012 : .038) * push + (portrait ? .01 : .06) * wings
-    + (portrait ? .013 : .045) * wings * Math.cos(beat * 4)) + driftX * cursorTravel * 1.65;
-  const cy = height * (.47 - (portrait ? .026 : .02) * push + .011 * shake - .013 * flying)
+  const angle = -Math.atan2(y, x) / rad + 2.3 * Math.sin(beat) + driftY * 3;
+  const push = ease(t, 0, 1.15) - ease(t, 1.15, 3.3);
+  const retreat = ease(t, 3.2, 3.65) - ease(t, 3.65, duration);
+  const glide = push - .42 * retreat;
+  const cx = width * (.51 + (portrait ? .012 : .038) * glide) + driftX * cursorTravel * 1.65;
+  const cy = height * (.457 - (portrait ? .026 : .02) * glide + .011 * Math.sin(beat * 2))
     + driftY * cursorTravel * 1.65;
   ctx.clearRect(0, 0, width, height);
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.rotate(tilt * rad);
-  if (flying > 0) flight(t, flying, angle, scale);
-  if (wings > 0) butterfly(t, wings, wingScale);
-  if (sun > 0) flower(t, sun, sunScale);
-  // Keep the face in view throughout both changes of scale.
-  if (flying < 1) {
-    const hx = flying * scale * (861 * Math.cos(angle * rad) - 45 * Math.sin(angle * rad));
-    const hy = flying * scale * (861 * Math.sin(angle * rad) + 45 * Math.cos(angle * rad))
-      - wings * wingScale * 196;
-    const zoom = ease(t, 10.4, 10.97) - ease(t, 11.84, 12.51);
-    const size = flying * scale + wings * wingScale * 1.48 + sun * sunScale * (2.1 + shake * .12 + zoom);
-    const rotation = mix(-90 + shake * 5 + driftX * 9, angle, flying);
-    stamp(pieces.head, hx - size * 9, hy + size * 8, rotation, size, size, true);
-    stamp(pieces.head, hx, hy, rotation, size);
-    reflection(t, size, rotation);
-  }
+  flight(t, angle, scale);
   ctx.restore();
 }
 
